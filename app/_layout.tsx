@@ -1,29 +1,48 @@
-import { DarkTheme, DefaultTheme, ThemeProvider } from '@react-navigation/native';
-import { useFonts } from 'expo-font';
-import { Stack } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
-import 'react-native-reanimated';
+import useAuthStore from "@/store/auth.store";
+import * as Sentry from "@sentry/react-native";
+import { useFonts } from "expo-font";
+import { SplashScreen, Stack } from "expo-router";
+import React, { useEffect } from "react";
+import "./globals.css";
 
-import { useColorScheme } from '@/hooks/useColorScheme';
+Sentry.init({
+	dsn: process.env.EXPO_PUBLIC_SENTRY_DSN!,
+	sendDefaultPii: true,
+	replaysSessionSampleRate: 0.1,
+	replaysOnErrorSampleRate: 1,
+	integrations: [
+		Sentry.mobileReplayIntegration(),
+		Sentry.feedbackIntegration(),
+	],
+});
 
-export default function RootLayout() {
-  const colorScheme = useColorScheme();
-  const [loaded] = useFonts({
-    SpaceMono: require('../assets/fonts/SpaceMono-Regular.ttf'),
-  });
+export default Sentry.wrap(function RootLayout() {
+	const { isLoading, fetchAuthenticatedUser } = useAuthStore();
 
-  if (!loaded) {
-    // Async font loading only occurs in development.
-    return null;
-  }
+	const [fontsLoaded, error] = useFonts({
+		"Quicksand-Bold": require("@/assets/fonts/Quicksand-Bold.ttf"),
+		"Quicksand-SemiBold": require("@/assets/fonts/Quicksand-SemiBold.ttf"),
+		"Quicksand-Medium": require("@/assets/fonts/Quicksand-Medium.ttf"),
+		"Quicksand-Regular": require("@/assets/fonts/Quicksand-Regular.ttf"),
+		"Quicksand-Light": require("@/assets/fonts/Quicksand-Light.ttf"),
+	});
 
-  return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <Stack>
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-        <Stack.Screen name="+not-found" />
-      </Stack>
-      <StatusBar style="auto" />
-    </ThemeProvider>
-  );
-}
+	useEffect(() => {
+		if (error) {
+			throw error;
+		}
+		if (fontsLoaded) {
+			SplashScreen.hideAsync();
+		}
+	}, [fontsLoaded, error]);
+
+	useEffect(() => {
+		fetchAuthenticatedUser();
+	}, []);
+
+	if (!fontsLoaded || isLoading) {
+		return null;
+	}
+
+	return <Stack screenOptions={{ headerShown: false }} />;
+});
