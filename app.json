@@ -1,11 +1,11 @@
 {
   "expo": {
-    "name": "food-order",
-    "slug": "food-order",
+    "name": "Foodiepo",
+    "slug": "Foodiepo",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/logo.png",
-    "scheme": "foodorder",
+    "scheme": "foodiepo",
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
     "ios": {
@@ -16,7 +16,8 @@
         "foregroundImage": "./assets/images/logo.png",
         "backgroundColor": "#ffffff"
       },
-      "edgeToEdgeEnabled": true
+      "edgeToEdgeEnabled": true,
+      "package": "com.avinash2024.Foodiepo"
     },
     "web": {
       "bundler": "metro",
@@ -41,10 +42,19 @@
           "project": "food-order",
           "organization": "js-mastery-sdu"
         }
-      ]
+      ],
+      "@sentry/react-native",
+      "expo-font",
+      "expo-web-browser"
     ],
     "experiments": {
       "typedRoutes": true
+    },
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "3f34fa28-82fe-407b-a179-c46eb8978fbb"
+      }
     }
   }
 }
